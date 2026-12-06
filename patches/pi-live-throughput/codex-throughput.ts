@@ -319,7 +319,7 @@ const canonicalJson = (value: any): string => {
 };
 const DELTAS = new Map([["response.output_text.delta", "message"], ["response.function_call_arguments.delta", "function_call"], ["response.custom_tool_call_input.delta", "custom_tool_call"]]);
 const TERMINALS = new Set(["response.completed", "response.done", "response.failed", "response.incomplete", "error"]);
-export const PRECREATED_CONTROL = new Set(["rate_limits.updated", "rate_limits", "codex.rate_limits", "session.created", "session.updated", "ping", "pong", "response.queued", "response.in_progress"]);
+export const PRECREATED_CONTROL = new Set(["rate_limits.updated", "rate_limits", "codex.rate_limits", "codex.response.metadata", "response.metadata", "responsesapi.websocket_timing", "session.created", "session.updated", "ping", "pong", "response.queued", "response.in_progress"]);
 /** LIVE/AVG validate observed stream content. Native terminal metadata is
  * retained separately for cache-hit display/raw diagnostics, never TPS scaling.
  */
@@ -412,7 +412,7 @@ export class CodexMeasurement {
 			if (!identifier(item?.id) || this.items.has(item.id) || !identifier(item.type) || this.terminal) { this.rejectLive("malformed-item"); return; }
 			if (this.items.size >= 256) { this.rejectLive("item-limit"); return; }
 			this.items.set(item.id, { type: item.type, parts: new Map(), done: false, callId: item.call_id, name: item.name, namespace: item.namespace });
-			if (!["message", "reasoning", "function_call", "custom_tool_call"].includes(item.type)) this.rejectLive("unsupported-output");
+			if (!["message", "reasoning", "web_search_call", "function_call", "custom_tool_call"].includes(item.type)) this.rejectLive("unsupported-output");
 		}
 		if (DELTAS.has(type)) {
 			const expected = DELTAS.get(type), item = this.items.get(data.item_id);

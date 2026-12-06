@@ -32,7 +32,8 @@ function env(patch) {
 }
 try {
   env({ TERM_PROGRAM: "Orca", ORCA_IMAGE_PROTOCOL: "kitty", PI_IMAGE_PROTOCOL: undefined, TMUX: undefined, TERM: "xterm-256color" });
-  assert.equal(tui.getCapabilities().images, null, "Pi does not detect Orca without the bridge");
+  // Pi 1.8+ natively recognizes Orca as Kitty; older Pi returns null until the bridge runs.
+  assert.ok([null, "kitty"].includes(tui.getCapabilities().images), "unexpected capability before bridge");
   enableOrcaKittyImages();
   assert.equal(process.env.PI_IMAGE_PROTOCOL, "kitty", "advertise Kitty before TUI startup");
   reset(); // Pi caches capabilities; in production the bridge runs before first probe.

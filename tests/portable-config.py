@@ -19,16 +19,16 @@ if subagents.get('scopeModels'):
     assert all(':' not in entry for entry in settings['enabledModels']), 'pi-subagents scopeModels ignores :thinking suffixes'
     assert 'openai-codex/gpt-6-sol' in settings['enabledModels']
     assert settings['modelThinkingLevels']['openai-codex/gpt-6-sol'] == 'xhigh'
-for model in ('openai-codex/gpt-6-sol', 'openai-codex/gpt-6.1-sol', 'openai-codex/gpt-6-astra'):
+for model in ('openai-codex/gpt-6-sol', 'openai-codex/gpt-6.1-sol', 'openai-codex/gpt-6-astra', 'openai-codex/gpt-6.2-astra', 'openai-codex/gpt-6.2-sol'):
     assert model in settings['enabledModels']
     assert 272000 - settings['compaction']['modelOverrides'][model]['reserveTokens'] == 245000
-assert settings['compaction']['reserveTokens'] == 1000, 'generic fallback threshold'
+assert settings['compaction']['reserveTokens'] == 27000, 'default compaction reserve threshold'
 assert all(model.startswith('openai-codex/') for model in settings['enabledModels'])
 models = json.loads((root / 'agent/models.json').read_text())
 original = copy.deepcopy(models)
 home = Path('/home/flyingkuskus')
 portable = module.prepare(settings, home)
-assert portable['skills'] == ['/home/flyingkuskus/.agents/skills']
+assert portable['skills'] == ['!*']
 assert '/home/flyingkuskus/' in portable['statusLine']['command']
 assert '/Users/billy' not in json.dumps(portable)
 previous = {'providers': {

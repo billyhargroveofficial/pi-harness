@@ -1,6 +1,9 @@
 {
   "packages": [
-    "npm:@tintinweb/pi-subagents",
+    {
+      "source": "npm:@tintinweb/pi-subagents",
+      "skills": []
+    },
     {
       "source": "npm:pi-claude-code-ui",
       "extensions": []
@@ -13,15 +16,17 @@
     "npm:@fadouse/pi-math@0.2.0",
     "npm:@vanillagreen/pi-session-manager@2.0.4"
   ],
-  "lastChangelogVersion": "1.0.4",
+  "lastChangelogVersion": "1.8.0",
   "theme": "claude-code-light-hc/claude-code-dark",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.2-astra",
   "defaultThinkingLevel": "high",
   "modelThinkingLevels": {
     "openai-codex/gpt-6.1-sol": "high",
     "openai-codex/gpt-6-astra": "medium",
-    "openai-codex/gpt-6-sol": "xhigh"
+    "openai-codex/gpt-6-sol": "xhigh",
+    "openai-codex/gpt-6.2-astra": "high",
+    "openai-codex/gpt-6.2-sol": "high"
   },
   "hideThinkingBlock": true,
   "terminal": {
@@ -34,21 +39,36 @@
   "autocompleteMaxVisible": 7,
   "compaction": {
     "enabled": true,
-    "reserveTokens": 1000,
+    "reserveTokens": 27000,
     "keepRecentTokens": 500,
     "modelOverrides": {
-      "openai-codex/gpt-6-sol": { "reserveTokens": 27000 },
-      "openai-codex/gpt-6.1-sol": { "reserveTokens": 27000 },
-      "openai-codex/gpt-6-astra": { "reserveTokens": 27000 }
+      "openai-codex/gpt-6-sol": {
+        "reserveTokens": 27000
+      },
+      "openai-codex/gpt-6.1-sol": {
+        "reserveTokens": 27000
+      },
+      "openai-codex/gpt-6-astra": {
+        "reserveTokens": 27000
+      },
+      "openai-codex/gpt-6.2-astra": {
+        "reserveTokens": 27000
+      },
+      "openai-codex/gpt-6.2-sol": {
+        "reserveTokens": 27000
+      }
     }
   },
   "enabledModels": [
+    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6.1-sol",
+    "openai-codex/gpt-6.1-terra",
     "openai-codex/gpt-6-astra",
     "openai-codex/gpt-6-sol"
   ],
   "skills": [
-    "/Users/billy/.agents/skills"
+    "!*"
   ],
   "tuiMode": "fullscreen",
   "quietStartup": true,

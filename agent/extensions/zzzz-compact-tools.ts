@@ -4,8 +4,8 @@ import { Container, truncateToWidth } from "@earendil-works/pi-tui";
 
 const PATCH = Symbol.for("billy:compact-tool-rows:v2");
 const LEGACY = Symbol.for("billy:compact-tool-rows:v1");
-// v2 replaces the old spacing wrapper on /reload as well as on fresh start.
-const SPACING = Symbol.for("billy:message-tool-spacing:v2");
+// v3 also populates Pi 1.8+ Container.childLines so mouse clicks map accurately.
+const SPACING = Symbol.for("billy:message-tool-spacing:v3");
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g;
 const plain = (text: string) => text.replace(ANSI, "");
 
@@ -21,6 +21,8 @@ function installMessageSpacing() {
 		}
 		const lines: string[] = [];
 		const mouseChildren: any[] = [];
+		const layoutChildren: any[] = [];
+		const layoutParts: string[][] = [];
 		let previousVisible: any;
 		let externalBlankSinceMessage = false;
 		for (const child of this.children) {
@@ -32,11 +34,17 @@ function installMessageSpacing() {
 			// Only an actual spacer between components can satisfy that gap.
 			const needsGap = previousVisible instanceof UserMessageComponent || (lines.length > 0 && plain(lines[lines.length - 1]).trim());
 			if (visible && afterMessage && rows.length && plain(rows[0]).trim() && !externalBlankSinceMessage && needsGap) {
+				const spacer = { render: () => [""], invalidate() {} };
 				lines.push("");
-				mouseChildren.push({ component: { render: () => [""], invalidate() {} }, height: 1 });
+				mouseChildren.push({ component: spacer, height: 1 });
+				layoutChildren.push(spacer);
+				layoutParts.push([""]);
 			}
-			lines.push(...rows.map(row => width > 0 ? truncateToWidth(row, width, "…") : ""));
-			mouseChildren.push({ component: child, height: rows.length });
+			const clamped = rows.map(row => width > 0 ? truncateToWidth(row, width, "…") : "");
+			lines.push(...clamped);
+			mouseChildren.push({ component: child, height: clamped.length });
+			layoutChildren.push(child);
+			layoutParts.push(clamped);
 			if (visible) {
 				previousVisible = child;
 				externalBlankSinceMessage = false;
@@ -45,10 +53,13 @@ function installMessageSpacing() {
 			}
 		}
 		this.mouseLayout = { width, children: mouseChildren };
+		this.childLines = { width, children: layoutChildren, parts: layoutParts, lines };
 		return lines;
 	};
 	proto.handleMouse = function (event: any) {
-		if (this.constructor === Container && typeof event.width === "number" && this.mouseLayout?.width !== event.width) this.render(event.width);
+		if (this.constructor === Container && typeof event.width === "number" && this.childLines?.width !== event.width && this.mouseLayout?.width !== event.width) {
+			this.render(event.width);
+		}
 		return originalMouse.call(this, event);
 	};
 	proto[SPACING] = true;
@@ -56,9 +67,6 @@ function installMessageSpacing() {
 
 export default function (pi: ExtensionAPI) {
 	const proto = ToolExecutionComponent.prototype as any;
-	// The old optional grouping wrapper closes over v1. Disable that state on
-	// /reload, then use an independent v2 state for the original compact rows.
-	// This also makes /compact-tools off delegate all the way to the host again.
 	if (proto[LEGACY]) proto[LEGACY].enabled = false;
 	if (!proto[PATCH]) {
 		const state = { enabled: true };
@@ -75,7 +83,6 @@ export default function (pi: ExtensionAPI) {
 				const header: string[] = [];
 				for (const line of lines.slice(first)) {
 					if (/^\s*[⎿└├│]/u.test(plain(line))) break;
-					// Preserve the two-column blink slot, even during its off phase.
 					header.push(header.length === 0 ? line.trimEnd() : line.trim());
 				}
 				row = header.join(" ");
